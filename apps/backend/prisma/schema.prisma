@@ -1,0 +1,310 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Site {
+  id String @id @default(cuid())
+
+  code String @unique
+
+  name String
+
+  description String?
+
+  /*
+  =========================================
+  LOCATION
+  =========================================
+  */
+
+  latitude Float?
+
+longitude Float?
+
+
+
+  address String?
+
+  region String?
+
+  state String?
+
+  country String? @default("India")
+
+  /*
+  =========================================
+  DASHBOARD STATUS
+  =========================================
+  */
+
+  isActive Boolean @default(true)
+
+  healthScore Float? @default(100)
+
+  /*
+  =========================================
+  TIMESTAMPS
+  =========================================
+  */
+
+  createdAt DateTime @default(now())
+
+  updatedAt DateTime @default(now()) @updatedAt
+
+  /*
+  =========================================
+  RELATIONS
+  =========================================
+  */
+
+  devices Device[]
+}
+
+model Device {
+  id String @id
+
+  siteId String
+
+  code String @unique
+
+  name String
+
+  ipAddress String?
+
+  protocol String?
+
+  createdAt DateTime @default(now())
+
+  site Site @relation(fields: [siteId], references: [id])
+
+  tags Tag[]
+
+  liveValues LiveValue[]
+
+  historians Historian[]
+
+  runtime DeviceRuntime?
+
+  events Event[]
+
+  backups BackupConfig[]
+}
+
+model Tag {
+  id String @id @default(cuid())
+
+  deviceId String
+
+  tag String
+
+  terminal String
+
+  channel String
+
+  label String
+
+  unit String?
+
+  type String?
+
+  category String?
+
+  sensor String?
+
+  sensorType String?
+
+  channelType String?
+
+  rangeLow Float?
+
+  rangeHigh Float?
+
+  gaugeLow Float?
+
+  gaugeHigh Float?
+
+  lowAlarm Float?
+
+  highAlarm Float?
+
+  lowSafety Float?
+
+  highSafety Float?
+
+  lowLimit Float?
+
+  highLimit Float?
+
+  filter Int?
+
+  decimals Int?
+
+  enabled Boolean @default(true)
+
+  createdAt DateTime @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id])
+
+  liveValue LiveValue?
+
+  historians Historian[]
+
+ @@unique([deviceId, tag], name: "deviceId_tag")
+}
+
+model LiveValue {
+  id String @id @default(cuid())
+
+  deviceId String
+
+  tagId String @unique
+
+  value Float?
+
+  valueString String?
+
+  raw Float?
+
+  channelFault Boolean @default(false)
+
+  alarmState Int?
+
+  lowAlarmActive Boolean @default(false)
+
+  highAlarmActive Boolean @default(false)
+
+  alarm Boolean @default(false)
+
+  faultState Int?
+
+  lowFaultActive Boolean @default(false)
+
+  highFaultActive Boolean @default(false)
+
+  fault Boolean @default(false)
+
+  hiAlarmEnabled Boolean @default(false)
+
+  loAlarmEnabled Boolean @default(false)
+
+  timestamp DateTime
+
+ updatedAt DateTime @default(now()) @updatedAt
+
+  device Device @relation(fields: [deviceId], references: [id])
+
+  tag Tag @relation(fields: [tagId], references: [id])
+
+  @@index([deviceId])
+  @@index([timestamp])
+}
+
+model Historian {
+  id String @id @default(cuid())
+
+  deviceId String
+
+  tagId String
+
+  value Float?
+
+  raw Float?
+
+  channelFault Boolean @default(false)
+
+  alarm Boolean @default(false)
+
+  fault Boolean @default(false)
+
+  timestamp DateTime @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id])
+
+  tag Tag @relation(fields: [tagId], references: [id])
+
+  @@index([timestamp])
+}
+
+model DeviceRuntime {
+  deviceId String @id
+
+  state Int?
+
+  ffString String?
+
+  timAct Int?
+
+  notArmed Boolean?
+
+  ttr Int?
+
+  tf Int?
+
+  hours Float?
+
+  minutes Float?
+
+  isFaulted Boolean?
+
+  speedTarget Float?
+
+  sb Boolean?
+
+  configTerminals Int?
+
+  clientDHCPAddr String?
+
+ updatedAt DateTime @default(now()) @updatedAt
+
+  device Device @relation(fields: [deviceId], references: [id])
+}
+
+model Event {
+  id String @id @default(cuid())
+
+  deviceId String
+
+  timestamp DateTime
+
+  type String
+
+  severity String
+
+  sourceTag String?
+
+  message String
+
+  processValue Float?
+
+  setpoint Float?
+
+  raw Json?
+
+  createdAt DateTime @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id])
+
+  @@index([timestamp])
+}
+
+model BackupConfig {
+  id String @id @default(cuid())
+
+  deviceId String
+
+  filename String
+
+  uploadedAt DateTime @default(now())
+
+  version String?
+
+  rawData Json?
+
+  metadata Json?
+
+  device Device @relation(fields: [deviceId], references: [id])
+}

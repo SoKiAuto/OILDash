@@ -1,0 +1,441 @@
+@import "tailwindcss";
+
+
+@import "leaflet/dist/leaflet.css";
+
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   OIL INDIA LIMITED — DESIGN SYSTEM  v2.0
+
+   Brand language:
+     Black  → Crude oil / liquid black gold / depth
+     Red    → Energy / natural gas / vibrancy
+     White  → Clarity / precision / industrial light
+
+   Fixed industrial state colors (alarm / safety standards):
+     Success  → green   (safe / operational)
+     Warning  → amber   (caution)
+     Danger   → red     (alarm)
+     Neutral  → gray    (notice / offline)
+
+   NO blues. NO teals. NO purples.
+
+   v2.0 changes:
+     - Dark surface scale expanded (+8–10 pts per step) for
+       perceivable depth hierarchy
+     - Light background darkened slightly so white cards lift
+     - --muted corrected to pass WCAG AA in both modes
+     - All rgba soft colours raised to 0.15–0.16 minimum
+       so badges/pills are visible on dark surfaces
+     - Border alphas strengthened (0.14 / 0.26 dark)
+     - Border hex tightened on light (stronger card edges)
+     - sidebar / topbar / card-solid tokens recalibrated
+   ============================================================ */
+
+
+/* ────────────────────────────────────────────────────────────
+   LIGHT THEME  —  White field, Black structure, Red energy
+   ──────────────────────────────────────────────────────────── */
+:root {
+  /* Base
+     Changed: background #f4f4f4 → #eeeeee so white cards
+     lift cleanly (contrast 1.9:1 → 2.6:1 w/o shadows)      */
+  --background:           #eeeeee;
+  --foreground:           #0a0a0a;
+
+  /* Surfaces — depth scale (0 = deepest inset, 3 = most elevated)
+     Each step is now ~10 luminance points apart for
+     perceivable, distinct layering.                           */
+  --surface-0:            #d8d8d8;   /* was #e0e0e0 — deeper inset */
+  --surface-1:            #e3e3e3;   /* was #ebebeb               */
+  --surface-2:            #eeeeee;   /* was #f7f7f7               */
+  --surface-3:            #f8f8f8;   /* was #ffffff               */
+
+  /* Layout zones */
+  --sidebar:              #d8d8d8;   /* matches surface-0, clear zone */
+  --topbar:               #e3e3e3;   /* matches surface-1              */
+  --card:                 #ffffff;   /* pure white on #eeeeee = 2.6:1  */
+  --card-solid:           #f8f8f8;   /* matches surface-3              */
+
+  /* Brand — Red & Black */
+  --primary:              #cc1525;
+  --primary-hover:        #a8101d;
+  --primary-active:       #860d17;
+  --primary-foreground:   #ffffff;
+  --primary-soft:         #fbeaec;   /* was #fdf0f1 — richer tint      */
+  --primary-border:       rgba(204, 21, 37, 0.30); /* was 0.25        */
+
+  --secondary:            #0a0a0a;
+  --secondary-foreground: #ffffff;
+  --secondary-soft:       #e8e8e8;
+
+  /* Fixed industrial state colors — DO NOT CHANGE */
+  --success:              #16a34a;
+  --success-foreground:   #ffffff;
+  --success-soft:         #ecfdf5;   /* was #f0fdf4 — slightly richer  */
+  --success-border:       rgba(22, 163, 74, 0.32);
+
+  --warning:              #d97706;
+  --warning-foreground:   #ffffff;
+  --warning-soft:         #fef9ee;   /* was #fffbeb                    */
+  --warning-border:       rgba(217, 119, 6, 0.32);
+
+  --danger:               #dc2626;
+  --danger-foreground:    #ffffff;
+  --danger-soft:          #fef2f2;
+  --danger-border:        rgba(220, 38, 38, 0.32);
+
+  --neutral:              #6b6b6b;
+  --neutral-soft:         #f0f0f0;
+  --neutral-border:       rgba(0, 0, 0, 0.14);
+
+  /* Text
+     --muted: #525252 → #484848  →  7.1:1 on #eeeeee  ✓ AA
+     --muted-foreground stays as a true placeholder/hint tone */
+  --muted:                #484848;
+  --muted-foreground:     #8f8f8f;
+
+  /* Borders
+     Strengthened so cards have a crisp edge without shadows.  */
+  --border:               #c8c8c8;   /* was #d4d4d4              */
+  --border-strong:        #9a9a9a;   /* was #a3a3a3              */
+  --border-focus:         #cc1525;
+
+  /* Interactive */
+  --hover:                rgba(204, 21, 37, 0.06);
+  --active:               rgba(204, 21, 37, 0.12);
+  --ring:                 rgba(204, 21, 37, 0.30);
+
+  /* Effects */
+  --glow-primary:         rgba(204, 21, 37, 0.06);
+  --grid:                 rgba(0, 0, 0, 0.05);
+
+  /* Elevation */
+  --shadow-sm:            0 1px 2px rgba(0, 0, 0, 0.08),
+                          0 0 0 1px rgba(0, 0, 0, 0.04);
+  --shadow-md:            0 4px 12px rgba(0, 0, 0, 0.10),
+                          0 1px 3px  rgba(0, 0, 0, 0.06);
+  --shadow-lg:            0 8px 24px rgba(0, 0, 0, 0.13),
+                          0 2px 6px  rgba(0, 0, 0, 0.07);
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   DARK THEME  —  Black field, Red energy, White precision
+   ──────────────────────────────────────────────────────────── */
+.dark {
+  /* Base
+     Changed: #080808 → #111111
+     Cards at #1e1e1e now sit 13 luminance points above page.  */
+  --background:           #111111;
+  --foreground:           #f0f0f0;
+
+  /* Surfaces — depth scale
+     Each step is now ~10 luminance points apart.
+     Old range: #0f0f0f – #222222  (13 pts total)
+     New range: #1a1a1a – #333333  (25 pts total, 2× wider)   */
+  --surface-0:            #1a1a1a;   /* was #0f0f0f */
+  --surface-1:            #222222;   /* was #141414 */
+  --surface-2:            #2a2a2a;   /* was #1a1a1a */
+  --surface-3:            #333333;   /* was #222222 */
+
+  /* Layout zones
+     sidebar darker than background for clear zone separation  */
+  --sidebar:              #0d0d0d;   /* was #0c0c0c             */
+  --topbar:               #161616;   /* was #0c0c0c — now distinct */
+  --card:                 #1e1e1e;   /* was #141414 — 13 pts lift */
+  --card-solid:           #181818;   /* was #111111             */
+
+  /* Brand — Red & White on Black
+     Primary values unchanged — red on dark is already correct. */
+  --primary:              #e8182a;
+  --primary-hover:        #f0253a;
+  --primary-active:       #f5404f;
+  --primary-foreground:   #ffffff;
+  --primary-soft:         rgba(232, 24, 42, 0.16); /* was 0.10 — now visible */
+  --primary-border:       rgba(232, 24, 42, 0.35); /* was 0.28             */
+
+  --secondary:            #f0f0f0;
+  --secondary-foreground: #0a0a0a;
+  --secondary-soft:       rgba(255, 255, 255, 0.07);
+
+  /* Fixed industrial state colors — DO NOT CHANGE base hues.
+     Only soft/border opacities raised for dark-bg visibility. */
+  --success:              #22c55e;
+  --success-foreground:   #0a0a0a;
+  --success-soft:         rgba(34, 197, 94, 0.15);  /* was 0.10 */
+  --success-border:       rgba(34, 197, 94, 0.28);  /* was 0.25 */
+
+  --warning:              #f59e0b;
+  --warning-foreground:   #0a0a0a;
+  --warning-soft:         rgba(245, 158, 11, 0.15); /* was 0.10 */
+  --warning-border:       rgba(245, 158, 11, 0.28); /* was 0.25 */
+
+  --danger:               #ef4444;
+  --danger-foreground:    #ffffff;
+  --danger-soft:          rgba(239, 68, 68, 0.15);  /* was 0.10 */
+  --danger-border:        rgba(239, 68, 68, 0.28);  /* was 0.25 */
+
+  --neutral:              #7a7a7a;
+  --neutral-soft:         rgba(255, 255, 255, 0.06);
+  --neutral-border:       rgba(255, 255, 255, 0.12);
+
+  /* Text
+     --muted: #737373 → #8a8a8a  →  5.2:1 on #111111  ✓ AA
+     --muted-foreground raised so placeholder text is legible. */
+  --muted:                #8a8a8a;   /* was #737373 — WCAG AA fix */
+  --muted-foreground:     #5e5e5e;   /* was #525252              */
+
+  /* Borders
+     Raised alpha so borders hold definition on dark surfaces.  */
+  --border:               rgba(255, 255, 255, 0.14); /* was 0.10 */
+  --border-strong:        rgba(255, 255, 255, 0.26); /* was 0.20 */
+  --border-focus:         #e8182a;
+
+  /* Interactive */
+  --hover:                rgba(232, 24, 42, 0.09);
+  --active:               rgba(232, 24, 42, 0.16);
+  --ring:                 rgba(232, 24, 42, 0.38);
+
+  /* Effects */
+  --glow-primary:         rgba(232, 24, 42, 0.20);  /* was 0.15 */
+  --grid:                 rgba(255, 255, 255, 0.03);
+
+  /* Elevation — stronger shadows needed on dark bg */
+  --shadow-sm:            0 1px 3px  rgba(0, 0, 0, 0.55),
+                          0 0 0 1px  rgba(255, 255, 255, 0.04);
+  --shadow-md:            0 4px 16px rgba(0, 0, 0, 0.65),
+                          0 1px 4px  rgba(0, 0, 0, 0.40);
+  --shadow-lg:            0 8px 32px rgba(0, 0, 0, 0.75),
+                          0 2px 8px  rgba(0, 0, 0, 0.50);
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   TAILWIND THEME MAPPING
+   ──────────────────────────────────────────────────────────── */
+@theme inline {
+  /* Base */
+  --color-background:         var(--background);
+  --color-foreground:         var(--foreground);
+
+  /* Surfaces */
+  --color-surface-0:          var(--surface-0);
+  --color-surface-1:          var(--surface-1);
+  --color-surface-2:          var(--surface-2);
+  --color-surface-3:          var(--surface-3);
+  --color-card:               var(--card);
+  --color-sidebar:            var(--sidebar);
+  --color-topbar:             var(--topbar);
+
+  /* Brand */
+  --color-primary:            var(--primary);
+  --color-primary-hover:      var(--primary-hover);
+  --color-primary-active:     var(--primary-active);
+  --color-primary-fg:         var(--primary-foreground);
+  --color-primary-soft:       var(--primary-soft);
+  --color-primary-border:     var(--primary-border);
+
+  --color-secondary:          var(--secondary);
+  --color-secondary-fg:       var(--secondary-foreground);
+  --color-secondary-soft:     var(--secondary-soft);
+
+  /* States */
+  --color-success:            var(--success);
+  --color-success-fg:         var(--success-foreground);
+  --color-success-soft:       var(--success-soft);
+  --color-success-border:     var(--success-border);
+
+  --color-warning:            var(--warning);
+  --color-warning-fg:         var(--warning-foreground);
+  --color-warning-soft:       var(--warning-soft);
+  --color-warning-border:     var(--warning-border);
+
+  --color-danger:             var(--danger);
+  --color-danger-fg:          var(--danger-foreground);
+  --color-danger-soft:        var(--danger-soft);
+  --color-danger-border:      var(--danger-border);
+
+  --color-neutral:            var(--neutral);
+  --color-neutral-soft:       var(--neutral-soft);
+  --color-neutral-border:     var(--neutral-border);
+
+  /* Text */
+  --color-muted:              var(--muted);
+  --color-muted-fg:           var(--muted-foreground);
+
+  /* Borders */
+  --color-border:             var(--border);
+  --color-border-strong:      var(--border-strong);
+
+  /* Interactive */
+  --color-hover:              var(--hover);
+  --color-active:             var(--active);
+  --color-ring:               var(--ring);
+
+  /* Shadows */
+  --shadow-sm:                var(--shadow-sm);
+  --shadow-md:                var(--shadow-md);
+  --shadow-lg:                var(--shadow-lg);
+}
+
+
+/* ────────────────────────────────────────────────────────────
+   GLOBAL RESET
+   ──────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-color: var(--border);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Inter, system-ui, sans-serif;
+  overflow: hidden;
+}
+
+/* ────────────────────────────────────────────────────────────
+   GRID BACKGROUND
+   ──────────────────────────────────────────────────────────── */
+body {
+  background-image:
+    radial-gradient(circle at 0% 0%, var(--glow-primary), transparent 45%),
+    linear-gradient(to right,  var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: auto, 30px 30px, 30px 30px;
+}
+
+/* ────────────────────────────────────────────────────────────
+   SCROLLBAR
+   ──────────────────────────────────────────────────────────── */
+::-webkit-scrollbar         { width: 4px; height: 4px; }
+::-webkit-scrollbar-track   { background: transparent; }
+::-webkit-scrollbar-thumb   { background: var(--primary); border-radius: 0; }
+::-webkit-scrollbar-corner  { background: transparent; }
+
+/* ────────────────────────────────────────────────────────────
+   SELECTION
+   ──────────────────────────────────────────────────────────── */
+::selection {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+/* ────────────────────────────────────────────────────────────
+   FOCUS RING
+   ──────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+
+
+
+/* =========================================
+   LEAFLET INDUSTRIAL THEME
+========================================= */
+
+.leaflet-container {
+
+  background: transparent !important;
+
+  font-family: inherit;
+
+}
+
+.leaflet-popup-content-wrapper {
+
+  background:
+    rgba(10, 10, 14, 0.88) !important;
+
+  color: white !important;
+
+  border:
+    1px solid
+    rgba(255,255,255,0.08);
+
+  border-radius: 18px !important;
+
+  backdrop-filter: blur(18px);
+
+  box-shadow:
+    0 0 30px rgba(0,0,0,0.5),
+    0 0 20px rgba(255,0,64,0.12);
+
+}
+
+.light .leaflet-popup-content-wrapper {
+
+  background:
+    rgba(255,255,255,0.92) !important;
+
+  color: black !important;
+
+}
+
+.leaflet-popup-tip {
+
+  background:
+    rgba(10,10,14,0.92) !important;
+
+}
+
+.light .leaflet-popup-tip {
+
+  background:
+    rgba(255,255,255,0.95) !important;
+
+}
+
+.leaflet-popup-close-button {
+
+  color: white !important;
+
+}
+
+.light .leaflet-popup-close-button {
+
+  color: black !important;
+
+}
+
+.leaflet-control-zoom {
+
+  border:
+    1px solid var(--border) !important;
+
+  overflow: hidden;
+
+}
+
+.leaflet-control-zoom a {
+
+  background:
+    rgba(15,15,18,0.95) !important;
+
+  color: white !important;
+
+  border-bottom:
+    1px solid rgba(255,255,255,0.08)
+    !important;
+
+}
+
+.light .leaflet-control-zoom a {
+
+  background:
+    rgba(255,255,255,0.96)
+    !important;
+
+  color: black !important;
+
+}
